@@ -18,9 +18,9 @@ def ev(bm,bk,wm,wk):
  for q,sg,kg in((bm,1,0),(bk,1,1),(wm,-1,0),(wk,-1,1)):
   while q:
    x=q&-q;q^=x;i=x.bit_length()-1;r=i//4;f=(i%4)*2+(r&1)
-   if kg:v=175+(2 if 2<=f<=5 and 2<=r<=5 else 0)
+   if kg:v=175+2*(2<=f<=5 and 2<=r<=5)
    else:
-    t=r if sg>0 else 7-r;v=100+3*t+(2 if f in(3,4) else 1 if f in(2,5) else 0)+(4 if t==0 else 0)
+    t=r if sg>0 else 7-r;v=100+3*t+(0,0,1,2,2,1,0,0)[f]+(4 if t==0 else 0)
    s+=sg*v;n+=1;m+=sg*(175 if kg else 100)
  if n<12:s+=m*(12-n)//12
  return s
@@ -79,9 +79,7 @@ def sr(bm,bk,wm,wk,sd,d,al,be,pl,nc):
   ky=bm|bk<<32|wm<<64|wk<<96|sd<<128;e=TT.get(ky)
   if e:
    if e[0]>=d and (e[2]==0 or (e[2]==1 and e[1]>=be) or (e[2]==2 and e[1]<=al)):return e[1]
-   bp=e[3]
-   for i,z in enumerate(ms):
-    if z[0]==bp:ms.insert(0,ms.pop(i));break
+   bp=e[3];ms.sort(key=lambda z:z[0]!=bp)
  bs=-99999;bp=None;fl=2
  for z in ms:
   v=-sr(z[1],z[2],z[3],z[4],1-sd,d-1,-be,-al,pl+1,0 if z[5] else nc+1)
