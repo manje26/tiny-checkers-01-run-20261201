@@ -97,9 +97,11 @@ def ch(bm,bk,wm,wk,sd,nc):
  ms=gen(bm,bk,wm,wk,sd)
  if len(ms)==1:return ms[0][0]
  bs=ms[0][0];N=0
+ e=TT.get(bm|bk<<32|wm<<64|wk<<96|sd<<128)
+ if e and e[3] in [z[0] for z in ms]:ms.sort(key=lambda z:z[0]!=e[3])
  for d in range(1,17):
   try:
-   v0=-99999;al=-99999;bb=bs;sc=[]
+   v0=al=-99999;bb=bs;sc=[]
    for z in ms:
     v=-sr(z[1],z[2],z[3],z[4],1-sd,d-1,-99999,-al,1,0 if z[5] else nc+1)
     sc.append((v,z))
