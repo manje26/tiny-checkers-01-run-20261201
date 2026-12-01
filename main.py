@@ -29,21 +29,25 @@ def gen(bm,bk,wm,wk,sd):
  else:om,ok,em,ek=bm,bk,wm,wk
  oc=bm|bk|wm|wk;rs=[]
  def ap(pa,a,b,c,d,cp):rs.append((pa,)+((a,b,c,d) if sd==0 else (c,d,a,b))+(cp,))
- def jp(s,om,ok,em,ek,pa,cp):
-  ex=0;mn=(om>>s)&1;fw=1 if sd==0 else -1
+ def mv(s,t,a,b,c,d,j):
+  mn=(a>>s)&1
+  if mn:a&=~(1<<s)
+  else:b&=~(1<<s)
+  if j>=0:
+   if c>>j&1:c&=~(1<<j)
+   else:d&=~(1<<j)
+  cr=(sd==0 and t>27) or (sd==1 and t<4)
+  if mn and not cr:a|=1<<t
+  else:b|=1<<t
+  return a,b,c,d,cr
+ def jp(s,a,b,c,d,pa,cp):
+  ex=0;mn=(a>>s)&1;fw=1 if sd==0 else -1
   for j,k,dr in NB[s]:
-   if k>=0 and (em|ek)>>j&1 and not (om|ok|em|ek)>>k&1 and (not mn or dr==fw):
-    ex=1;a,b,c,d=om,ok,em,ek
-    if mn:a&=~(1<<s)
-    else:b&=~(1<<s)
-    if em>>j&1:c&=~(1<<j)
-    else:d&=~(1<<j)
-    cr=(sd==0 and k>27) or (sd==1 and k<4)
-    if mn and not cr:a|=1<<k
-    else:b|=1<<k
-    if cr:ap(pa+[k],a,b,c,d,cp+1)
-    else:jp(k,a,b,c,d,pa+[k],cp+1)
-  if not ex and cp:ap(pa,om,ok,em,ek,cp)
+   if k>=0 and (c|d)>>j&1 and not (a|b|c|d)>>k&1 and (not mn or dr==fw):
+    ex=1;e,f,g,h,cr=mv(s,k,a,b,c,d,j)
+    if cr:ap(pa+[k],e,f,g,h,cp+1)
+    else:jp(k,e,f,g,h,pa+[k],cp+1)
+  if not ex and cp:ap(pa,a,b,c,d,cp)
  b=om|ok
  while b:
   x=b&-b;b^=x;jp(x.bit_length()-1,om,ok,em,ek,[x.bit_length()-1],0)
@@ -56,13 +60,8 @@ def gen(bm,bk,wm,wk,sd):
    x=b&-b;b^=x;s=x.bit_length()-1
    for j,k,dr in NB[s]:
     if (not man or dr==(1 if sd==0 else -1)) and not (oc>>j)&1:
-     a,b2=om,ok
-     if man:a&=~(1<<s)
-     else:b2&=~(1<<s)
-     cr=(sd==0 and j>27) or (sd==1 and j<4)
-     if man and not cr:a|=1<<j
-     else:b2|=1<<j
-     ap([s,j],a,b2,em,ek,0)
+     a,b2,c2,d2,cr=mv(s,j,om,ok,em,ek,-1)
+     ap([s,j],a,b2,c2,d2,0)
  rs.sort(key=lambda z:-(z[0][-1]>27 if sd==0 else z[0][-1]<4))
  return rs
 def sr(bm,bk,wm,wk,sd,d,al,be,pl,nc):
